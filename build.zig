@@ -22,14 +22,22 @@ pub fn build(b: *std.Build) void {
         .strip = true,
     });
 
+    const lifetime_flags = .{ "-Xclang", "-fexperimental-lifetime-safety-c", "-Werror=lifetime-safety" };
+    const has_lifetime_safety = @hasDecl(std.Build, "runFallible") and b.runFallible(&(.{
+        b.graph.zig_exe, "clang", "-fsyntax-only", "-x", "c", "-", "-Werror=unknown-warning-option",
+    } ++ lifetime_flags), .{ .stderr_behavior = .ignore }) == .success;
+    const flags: []const []const u8 = if (has_lifetime_safety) &lifetime_flags else &.{};
+
     mod.addCSourceFile(.{
         .file = b.path("hydrogen.c"),
+        .flags = flags,
     });
     if (wasm_freestanding) {
         mod.addSystemIncludePath(b.path(wasm_libc_path ++ "/include"));
         if (wasm_freestanding_libc) {
             mod.addCSourceFile(.{
                 .file = b.path(wasm_libc_path ++ "/libc.c"),
+                .flags = flags,
             });
         }
     }
