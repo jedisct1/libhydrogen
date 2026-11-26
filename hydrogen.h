@@ -6,9 +6,9 @@
 #    include <stdint.h>
 #    include <stdlib.h>
 #else
-#    include <linux/random.h>
-#    include <linux/string.h>
 #    include <linux/types.h>
+#    include <linux/string.h>
+#    include <linux/random.h>
 #endif
 
 #if !defined(__cplusplus) && defined(__GNUC__)
